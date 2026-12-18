@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>學分計算機</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- 引入 PDF.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+  <main class="board">
+    <!-- 左欄 -->
+    <div class="col-left">
+      <!-- 匯入 pdf / txt -->
+      <div class="blue-box import-box">
+        <label for="fileInput" class="upload-label">匯入 PDF 或 TXT 檔</label>
+        <input type="file" id="fileInput" accept=".txt,.pdf">
+        <span id="fileStatus" class="status-text">尚未選擇檔案</span>
+      </div>
+
+      <!-- 計算機區塊 -->
+      <div class="blue-box calc-box">
+        <div class="box-title">計算機</div>
+        <div class="calc-row">
+          <input type="text" id="calcInput" placeholder="例如 3+3+2">
+          <button id="miniCalcBtn">=</button>
+        </div>
+        <div id="calcResult" class="calc-result">結果：0</div>
+      </div>
+
+      <!-- 顯示必修總學分 -->
+      <div class="white-box required-box">
+        <div class="box-title">必修總學分</div>
+        <div class="big-number" id="requiredTotal">0</div>
+        <label class="target-setting">
+          門檻：<input type="number" id="requiredTarget" value="72" min="0">
+        </label>
+      </div>
+    </div>
+
+    <!-- 中欄 -->
+    <div class="col-mid">
+      <!-- 手動增加科目 / 學分 -->
+      <div class="manual-group">
+        <input type="text" id="manualName" class="white-input" placeholder="科目名稱">
+        <input type="number" id="manualCredits" class="white-input" placeholder="學分" min="1">
+        <select id="manualType" class="white-input">
+          <option value="必修">必修</option>
+          <option value="選修">選修</option>
+        </select>
+        <button id="addCourseBtn" class="add-btn">手動新增</button>
+      </div>
+
+      <!-- 黃色圓形：進行演算 -->
+      <button id="runCalcBtn" class="yellow-circle" title="點擊後計算學分">
+        進行演算
+      </button>
+
+      <!-- 顯示缺少的學分 -->
+      <div class="white-box missing-box">
+        <div class="box-title">缺少的學分</div>
+        <div class="big-number" id="missingCredits">0</div>
+      </div>
+    </div>
+
+    <!-- 右欄：顯示目前共修的學分 -->
+    <div class="col-right">
+      <div class="blue-panel">
+        <h2>目前共修的學分：<span id="totalCredits">0</span></h2>
+        <div class="course-list-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>科目</th>
+                <th>修別</th>
+                <th>學分</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="courseList"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
