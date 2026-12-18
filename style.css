@@ -1,0 +1,219 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: #1e1e1e;
+  font-family: system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+/* 黑色主畫布 */
+.board {
+  background-color: #000;
+  width: 100%;
+  max-width: 1050px;
+  min-height: 600px;
+  padding: 36px;
+  display: grid;
+  grid-template-columns: 190px 180px 1fr;
+  gap: 32px;
+}
+
+/* 左欄 */
+.col-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+/* 中欄 */
+.col-mid {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+/* 右欄 */
+.col-right {
+  display: flex;
+}
+
+/* 淺藍實心區塊 */
+.blue-box {
+  background-color: #99d9ea;
+  color: #000;
+  padding: 12px;
+  border-radius: 4px;
+}
+
+.import-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+.upload-label {
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#fileInput {
+  width: 100%;
+  font-size: 0.75rem;
+}
+
+.status-text {
+  font-size: 0.75rem;
+  color: #222;
+}
+
+.calc-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.calc-row {
+  display: flex;
+  gap: 4px;
+}
+
+.calc-row input {
+  width: 100%;
+  padding: 4px;
+}
+
+.calc-row button {
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.calc-result {
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+/* 白底藍框區塊 */
+.white-box {
+  background-color: #fff;
+  border: 6px solid #99d9ea;
+  color: #000;
+  width: 100%;
+  height: 200px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.box-title {
+  font-weight: bold;
+  font-size: 0.95rem;
+}
+
+.big-number {
+  font-size: 2.5rem;
+  font-weight: bold;
+}
+
+.target-setting {
+  font-size: 0.8rem;
+}
+
+.target-setting input {
+  width: 56px;
+  padding: 2px 4px;
+  text-align: center;
+}
+
+/* 中上：手動輸入白色小方塊 */
+.manual-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.white-input {
+  background-color: #fff;
+  color: #000;
+  border: none;
+  padding: 8px;
+  font-size: 0.85rem;
+  width: 100%;
+}
+
+.add-btn {
+  background-color: #fff;
+  color: #000;
+  border: 2px solid #99d9ea;
+  padding: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.add-btn:hover {
+  background-color: #e6f7fb;
+}
+
+/* 黃色圓形按鈕 */
+.yellow-circle {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background-color: #fff200;
+  color: #000;
+  border: none;
+  font-weight: bold;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.yellow-circle:hover {
+  transform: scale(1.06);
+}
+
+/* 右邊大淺藍區塊 */
+.blue-panel {
+  background-color: #99d9ea;
+  color: #000;
+  width: 100%;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.course-list-wrap {
+  flex: 1;
+  overflow-y: auto;
+  background-color: rgba(255, 255, 255, 0.5);
+  padding: 10px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+th, td {
+  border-bottom: 1px solid #5aa4b8;
+  padding: 8px 6px;
+  text-align: left;
+}
