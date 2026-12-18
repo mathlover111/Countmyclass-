@@ -29,13 +29,18 @@
         <div id="calcResult" class="calc-result">結果：0</div>
       </div>
 
-      <!-- 顯示必修總學分 -->
+      <!-- 左下：改成「應修畢業門檻」 -->
       <div class="white-box required-box">
-        <div class="box-title">必修總學分</div>
-        <div class="big-number" id="requiredTotal">0</div>
-        <label class="target-setting">
-          門檻：<input type="number" id="requiredTarget" value="72" min="0">
+        <div class="box-title">應修學分門檻</div>
+        <div class="target-list">
+          <label>必修：<input type="number" id="targetReq" value="72" min="0"></label>
+          <label>選修：<input type="number" id="targetElec" value="28" min="0"></label>
+          <label>通識：<input type="number" id="targetGen" value="28" min="0"></label>
+        </div>
+        <label class="import-mini-btn" for="targetFileInput">
+          匯入應修標準 (.txt/.pdf)
         </label>
+        <input type="file" id="targetFileInput" accept=".txt,.pdf" hidden>
       </div>
     </div>
 
@@ -48,6 +53,7 @@
         <select id="manualType" class="white-input">
           <option value="必修">必修</option>
           <option value="選修">選修</option>
+          <option value="通識">通識</option>
         </select>
         <button id="addCourseBtn" class="add-btn">手動新增</button>
       </div>
@@ -57,10 +63,15 @@
         進行演算
       </button>
 
-      <!-- 顯示缺少的學分 -->
+      <!-- 中下：缺少的學分 -->
       <div class="white-box missing-box">
         <div class="box-title">缺少的學分</div>
-        <div class="big-number" id="missingCredits">0</div>
+        <div class="missing-list">
+          <div>必修缺：<span id="missReq">0</span></div>
+          <div>選修缺：<span id="missElec">0</span></div>
+          <div>通識缺：<span id="missGen">0</span></div>
+        </div>
+        <div class="miss-total">總共缺：<span id="missTotal">0</span></div>
       </div>
     </div>
 
