@@ -125,19 +125,46 @@ body {
   font-size: 0.95rem;
 }
 
-.big-number {
-  font-size: 2.5rem;
-  font-weight: bold;
+/* 應修門檻與缺少學分的內部排版 */
+.target-list,
+.missing-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  width: 100%;
 }
 
-.target-setting {
-  font-size: 0.8rem;
+.target-list label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
-.target-setting input {
-  width: 56px;
+.target-list input {
+  width: 60px;
   padding: 2px 4px;
   text-align: center;
+}
+
+.import-mini-btn {
+  margin-top: 4px;
+  background-color: #99d9ea;
+  color: #000;
+  font-size: 0.75rem;
+  font-weight: bold;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.miss-total {
+  margin-top: 4px;
+  font-weight: bold;
+  font-size: 1.05rem;
+  border-top: 2px solid #99d9ea;
+  padding-top: 4px;
+  width: 100%;
 }
 
 /* 中上：手動輸入白色小方塊 */
