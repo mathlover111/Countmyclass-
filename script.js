@@ -86,7 +86,6 @@ document.getElementById('addCatBtn').addEventListener('click', () => {
   renderCategories();
 });
 
-// 3. 匯入成績單 PDF 或 TXT
 // 3. 匯入成績單 PDF 或 TXT（已補上智慧彈性解析）
 fileInput.addEventListener('change', async (e) => {
   const file = e.target.files[0];
@@ -115,7 +114,7 @@ function normalizeCourseType(rawType) {
   if (t === '通' || t.includes('通識')) return '通識';
   if (t === '自' || t.includes('自由')) return '自由學分';
   if (t === '他' || t.includes('他校')) return '他校';
-  return t; // 若為其他自訂分類則保留原樣
+  return t;
 }
 
 // 彈性解析：支援 : - -- , 空白 Tab，支援「科目 學分 修別」與「科目 修別 學分」兩種順序，也支援簡寫
