@@ -3,14 +3,90 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
 
 let courses = [];
 
+// 預設分類（含自由學分、他校，可自行增刪與修改數字）
+let categories = [
+  { name: '必修', target: 72 },
+  { name: '選修', target: 28 },
+  { name: '通識', target: 28 },
+  { name: '自由學分', target: 0 },
+  { name: '他校', target: 0 }
+];
+
 // 取得畫面元素
 const fileInput = document.getElementById('fileInput');
 const fileStatus = document.getElementById('fileStatus');
 const courseList = document.getElementById('courseList');
 const addCourseBtn = document.getElementById('addCourseBtn');
 const runCalcBtn = document.getElementById('runCalcBtn');
+const targetListEl = document.getElementById('targetList');
+const missingListEl = document.getElementById('missingList');
+const manualTypeEl = document.getElementById('manualType');
 
-// 1. 匯入成績單 PDF 或 TXT
+// 1. 渲染所有分類（左下門檻 + 中上下拉選單）
+function renderCategories() {
+  targetListEl.innerHTML = '';
+  manualTypeEl.innerHTML = '';
+
+  categories.forEach((cat, index) => {
+    // 左下門檻列
+    const row = document.createElement('div');
+    row.className = 'target-item';
+
+    const label = document.createElement('span');
+    label.textContent = `${cat.name}：`;
+
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.min = '0';
+    input.value = cat.target;
+    input.addEventListener('input', () => {
+      cat.target = Number(input.value) || 0;
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'del-cat-btn';
+    delBtn.textContent = '×';
+    delBtn.title = '刪除此分類';
+    delBtn.addEventListener('click', () => {
+      categories.splice(index, 1);
+      renderCategories();
+    });
+
+    row.append(label, input, delBtn);
+    targetListEl.appendChild(row);
+
+    // 同步更新中上的下拉選單
+    const opt = document.createElement('option');
+    opt.value = cat.name;
+    opt.textContent = cat.name;
+    manualTypeEl.appendChild(opt);
+  });
+}
+
+// 2. 新增自訂分類
+document.getElementById('addCatBtn').addEventListener('click', () => {
+  const nameInput = document.getElementById('newCatName');
+  const valInput = document.getElementById('newCatVal');
+
+  const name = nameInput.value.trim();
+  const target = Number(valInput.value) || 0;
+
+  if (!name) {
+    alert('請輸入分類名稱');
+    return;
+  }
+  if (categories.some(c => c.name === name)) {
+    alert('已經有這個分類囉！');
+    return;
+  }
+
+  categories.push({ name, target });
+  nameInput.value = '';
+  valInput.value = '';
+  renderCategories();
+});
+
+// 3. 匯入成績單 PDF 或 TXT
 fileInput.addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -43,25 +119,23 @@ async function readFile(file) {
   return '';
 }
 
-// 2. 匯入「應修學分門檻」(.txt / .pdf)
-// 只要檔案裡有類似「必修 72」、「選修: 28」、「通識：28」就會自動抓進去
+// 4. 匯入「應修學分門檻」(.txt / .pdf)
 document.getElementById('targetFileInput').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
 
   const text = await readFile(file);
-  const reqMatch = text.match(/必修[：:\s]*(\d+)/);
-  const elecMatch = text.match(/選修[：:\s]*(\d+)/);
-  const genMatch = text.match(/通識[：:\s]*(\d+)/);
+  categories.forEach(cat => {
+    const regex = new RegExp(`${cat.name}[：:\\s]*(\\d+)`);
+    const match = text.match(regex);
+    if (match) cat.target = Number(match[1]);
+  });
 
-  if (reqMatch) document.getElementById('targetReq').value = reqMatch[1];
-  if (elecMatch) document.getElementById('targetElec').value = elecMatch[1];
-  if (genMatch) document.getElementById('targetGen').value = genMatch[1];
-
+  renderCategories();
   alert('已讀取應修標準！（若格式不同可手動微調數字）');
 });
 
-// 3. 手動新增科目 / 學分
+// 5. 手動新增科目 / 學分
 addCourseBtn.addEventListener('click', () => {
   const nameInput = document.getElementById('manualName');
   const creditsInput = document.getElementById('manualCredits');
@@ -82,33 +156,36 @@ addCourseBtn.addEventListener('click', () => {
   renderTable();
 });
 
-// 4. 點擊黃色圓形：進行演算
+// 6. 點擊黃色圓形：進行演算
 runCalcBtn.addEventListener('click', () => {
-  const targetReq = Number(document.getElementById('targetReq').value) || 0;
-  const targetElec = Number(document.getElementById('targetElec').value) || 0;
-  const targetGen = Number(document.getElementById('targetGen').value) || 0;
+  missingListEl.innerHTML = '';
 
-  let req = 0, elec = 0, gen = 0;
+  let totalCredits = 0;
+  let totalMissing = 0;
 
+  // 統計各分類已修學分
+  const earnedMap = {};
   courses.forEach(c => {
-    if (c.type === '必修') req += c.credits;
-    else if (c.type === '選修') elec += c.credits;
-    else if (c.type === '通識') gen += c.credits;
+    totalCredits += c.credits;
+    earnedMap[c.type] = (earnedMap[c.type] || 0) + c.credits;
   });
 
-  const missReq = Math.max(0, targetReq - req);
-  const missElec = Math.max(0, targetElec - elec);
-  const missGen = Math.max(0, targetGen - gen);
+  // 逐一計算各分類缺少的學分
+  categories.forEach(cat => {
+    const earned = earnedMap[cat.name] || 0;
+    const miss = Math.max(0, cat.target - earned);
+    totalMissing += miss;
 
-  document.getElementById('missReq').textContent = missReq;
-  document.getElementById('missElec').textContent = missElec;
-  document.getElementById('missGen').textContent = missGen;
-  document.getElementById('missTotal').textContent = missReq + missElec + missGen;
+    const div = document.createElement('div');
+    div.textContent = `${cat.name}缺：${miss}`;
+    missingListEl.appendChild(div);
+  });
 
-  document.getElementById('totalCredits').textContent = req + elec + gen;
+  document.getElementById('missTotal').textContent = totalMissing;
+  document.getElementById('totalCredits').textContent = totalCredits;
 });
 
-// 5. 更新右邊表格（使用 textContent 防止 XSS）
+// 7. 更新右邊表格（使用 textContent 防止 XSS）
 function renderTable() {
   courseList.innerHTML = '';
   courses.forEach((c, index) => {
@@ -139,7 +216,7 @@ function removeCourse(index) {
   renderTable();
 }
 
-// 6. 左中小計算機（簡易加減乘除）
+// 8. 左中小計算機（簡易加減乘除）
 document.getElementById('miniCalcBtn').addEventListener('click', () => {
   const expr = document.getElementById('calcInput').value.trim();
   const resultEl = document.getElementById('calcResult');
@@ -154,3 +231,6 @@ document.getElementById('miniCalcBtn').addEventListener('click', () => {
     resultEl.textContent = '結果：錯誤';
   }
 });
+
+// 初始化預設分類
+renderCategories();
