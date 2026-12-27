@@ -87,6 +87,7 @@ document.getElementById('addCatBtn').addEventListener('click', () => {
 });
 
 // 3. 匯入成績單 PDF 或 TXT
+// 3. 匯入成績單 PDF 或 TXT（已補上智慧彈性解析）
 fileInput.addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -95,9 +96,75 @@ fileInput.addEventListener('change', async (e) => {
   const rawText = await readFile(file);
   console.log('讀到的原始文字：\n', rawText);
 
-  // TODO: 未來在這裡把 rawText 解析成 { name, type, credits } 加進 courses
+  const parsed = parseCourses(rawText);
+  if (parsed.length === 0) {
+    alert('沒有找到符合格式的課程，請確認每行是否包含「科目、學分、修別」');
+    return;
+  }
+
+  courses.push(...parsed);
   renderTable();
+  alert(`成功匯入 ${parsed.length} 門課程！記得點黃色圓形「進行演算」`);
 });
+
+// 將各種簡寫自動對應回標準分類名稱
+function normalizeCourseType(rawType) {
+  const t = rawType.trim();
+  if (t === '必' || t.includes('必修')) return '必修';
+  if (t === '選' || t.includes('選修')) return '選修';
+  if (t === '通' || t.includes('通識')) return '通識';
+  if (t === '自' || t.includes('自由')) return '自由學分';
+  if (t === '他' || t.includes('他校')) return '他校';
+  return t; // 若為其他自訂分類則保留原樣
+}
+
+// 彈性解析：支援 : - -- , 空白 Tab，支援「科目 學分 修別」與「科目 修別 學分」兩種順序，也支援簡寫
+function parseCourses(text) {
+  const result = [];
+  const lines = text.split(/\r?\n/);
+
+  lines.forEach(line => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
+
+    const normalized = trimmed
+      .replace(/[:：,\，\/\|]+|--+|-+|\u3000|\t/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    const parts = normalized.split(' ');
+    if (parts.length < 3) return;
+
+    const last = parts[parts.length - 1];
+    const secondLast = parts[parts.length - 2];
+    const isNum = (str) => /^\d+(?:\.\d+)?$/.test(str);
+
+    let credits = null;
+    let rawType = '';
+    let nameParts = [];
+
+    if (isNum(secondLast) && !isNum(last)) {
+      credits = Number(secondLast);
+      rawType = last;
+      nameParts = parts.slice(0, -2);
+    } else if (!isNum(secondLast) && isNum(last)) {
+      rawType = secondLast;
+      credits = Number(last);
+      nameParts = parts.slice(0, -2);
+    } else {
+      return;
+    }
+
+    const name = nameParts.join(' ').trim();
+    const type = normalizeCourseType(rawType);
+
+    if (name && credits > 0 && type) {
+      result.push({ name, credits, type });
+    }
+  });
+
+  return result;
+}
 
 // 共用讀檔函式（TXT / PDF）
 async function readFile(file) {
