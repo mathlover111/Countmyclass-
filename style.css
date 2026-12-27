@@ -300,3 +300,35 @@ th, td {
   padding: 8px 6px;
   text-align: left;
 }
+
+/* 讓整個黑底畫布維持固定高度，避免課程變多把頁面撐長 */
+.board {
+  height: 600px;
+}
+
+/* 讓右欄不會超過父層高度 */
+.col-right {
+  min-height: 0;
+}
+
+.blue-panel {
+  height: 100%;
+  min-height: 0;
+}
+
+/* 課程列表容器：固定顯示垂直拉桿 */
+.course-list-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow-y: scroll; /* 一直顯示垂直拉桿；若想超過才顯示可改回 auto */
+  background-color: rgba(255, 255, 255, 0.5);
+  padding: 10px;
+}
+
+/* 往下滑時，固定表頭在最上方 */
+th {
+  position: sticky;
+  top: -10px;
+  background-color: #d6f0f7;
+  z-index: 1;
+}
